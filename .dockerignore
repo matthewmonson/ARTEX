@@ -43,6 +43,9 @@ artex.old
 artex.failed
 artex.upgrade.json
 dist
+# Packed images (2 GB) and CDK output of the AWS deployment, git-ignored there.
+deploy/cdk/build
+deploy/cdk/cdk.out*
 posture-runs
 benchmark-results
 *-events.csv

@@ -1,0 +1,31 @@
+{
+  "name": "artex-aws",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Isolated AWS deployment of ARTEX (CDK)",
+  "scripts": {
+    "build": "bash scripts/build-images.sh",
+    "setup": "cdk deploy ArtexData ArtexNetwork",
+    "model": "bash scripts/import-model.sh",
+    "model:pin": "tsx scripts/pin-model.ts",
+    "model:log": "bash scripts/model-log.sh",
+    "start": "bash scripts/start.sh",
+    "connect": "bash scripts/connect.sh",
+    "stop": "cdk destroy ArtexModel ArtexHost --force",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "synth": "cdk synth --strict --quiet",
+    "diff": "cdk diff"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.280.1",
+    "cdk-nag": "3.1.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "aws-cdk": "2.1153.0",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2"
+  }
+}

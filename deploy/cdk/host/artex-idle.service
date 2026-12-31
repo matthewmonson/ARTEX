@@ -1,0 +1,12 @@
+[Unit]
+Description=Powers the machine off when ARTEX is not in use
+
+[Service]
+EnvironmentFile=/opt/artex/host.env
+ExecStart=/opt/artex/idle.sh
+Restart=on-failure
+RestartSec=60
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

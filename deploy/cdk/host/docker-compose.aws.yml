@@ -1,0 +1,59 @@
+# Changes to the repository's docker-compose.yml for the AWS host. bootstrap.sh sets the variables.
+
+services:
+  postgres:
+    image: artex/postgres
+    logging: !reset null
+    volumes: !override
+      - ${DATA}/postgres:/var/lib/postgresql/data
+
+  artex:
+    image: artex/panel
+    build: !reset null
+    extra_hosts: !reset null
+    logging: !reset null
+    networks:
+      model-net:
+        gw_priority: 1 # connections that leave this host go out here, where the firewall expects them
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8787/api/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    # Only the web panel, and only on the host's loopback: the operator's tunnel ends there.
+    ports: !override
+      - "127.0.0.1:8787:8787"
+
+  artex-runner:
+    image: artex/runner
+    build: !reset null
+    logging: !reset null
+
+  # Practice target. The firewall lets tasks in on its one port and lets nothing out.
+  juice-shop:
+    profiles: ["lab"]
+    image: artex/juice-shop
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 256
+    networks:
+      lab-net:
+        ipv4_address: ${LAB_IP:-172.31.254.2}
+    restart: unless-stopped
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: br-artex
+  # The panel's way to the model server. Nothing else is on this network.
+  model-net:
+    driver_opts:
+      com.docker.network.bridge.name: br-model
+  lab-net:
+    driver_opts:
+      com.docker.network.bridge.name: br-lab
+      com.docker.network.bridge.gateway_mode_ipv4: routed
+    ipam:
+      config:
+        - subnet: 172.31.254.0/29
