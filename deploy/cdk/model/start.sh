@@ -7,7 +7,7 @@ set -euo pipefail
 step() { echo "==> $(date -u +%T) $*"; }
 give_up() {
   trap - ERR
-  if docker inspect model &> /dev/null; then docker logs --tail 40 model 2>&1; fi
+  if docker inspect model &> /dev/null; then docker logs --tail 120 model 2>&1; fi
   step "FAILED. This machine ends in five minutes"  # until then its console can be read
   sleep 300
   shutdown -h now
